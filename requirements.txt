@@ -26,10 +26,12 @@ joblib>=1.3.0
 
 # Database Connectivity
 mysql-connector-python>=8.0.33
+pymysql>=1.1.0
 
-# Web Framework (for future API)
+# Web Framework (Backend API)
 flask>=2.3.0
 flask-cors>=4.0.0
+flask-sqlalchemy>=3.0.5
 
 # Text Processing
 unicodedata2>=15.0.0

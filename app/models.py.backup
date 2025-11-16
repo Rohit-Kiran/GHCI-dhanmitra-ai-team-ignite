@@ -1,0 +1,243 @@
+"""
+Database Models for DhanMitra AI Transaction Categorization System
+Matches the existing database schema
+"""
+
+from datetime import datetime
+from decimal import Decimal
+from app.db import db
+
+
+class Category(db.Model):
+    """Categories table - stores all transaction categories"""
+    
+    __tablename__ = 'categories'
+    
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    name = db.Column(db.String(100), unique=True, nullable=False, index=True)
+    description = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.TIMESTAMP, default=datetime.utcnow, nullable=False)
+    
+    def to_dict(self):
+        """Convert to dictionary"""
+        return {
+            'id': self.id,
+            'name': self.name,
+            'description': self.description,
+            'created_at': self.created_at.isoformat() if self.created_at else None
+        }
+
+
+class Merchant(db.Model):
+    """Merchants table - stores merchant information"""
+    
+    __tablename__ = 'merchants'
+    
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    vpa_or_name = db.Column(db.String(255), unique=True, nullable=True)
+    canonical_name = db.Column(db.String(255), nullable=True)
+    sample_patterns = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.TIMESTAMP, default=datetime.utcnow, nullable=False)
+    
+    # Relationships
+    transactions = db.relationship('Transaction', backref='merchant', lazy='dynamic')
+    
+    def to_dict(self):
+        """Convert to dictionary"""
+        return {
+            'id': self.id,
+            'vpa_or_name': self.vpa_or_name,
+            'canonical_name': self.canonical_name,
+            'sample_patterns': self.sample_patterns,
+            'created_at': self.created_at.isoformat() if self.created_at else None
+        }
+
+from datetime import datetime
+from decimal import Decimal
+from app.db import db
+
+
+class Category(db.Model):
+    """Categories table - stores all transaction categories"""
+    
+    __tablename__ = 'categories'
+    
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    name = db.Column(db.String(100), unique=True, nullable=False, index=True)
+    description = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    
+    # Relationships
+    predictions = db.relationship('Prediction', backref='category', lazy='dynamic')
+    feedbacks = db.relationship('Feedback', backref='correct_category_rel', lazy='dynamic')
+    
+    def to_dict(self):
+        """Convert to dictionary"""
+        return {
+            'id': self.id,
+            'name': self.name,
+            'description': self.description,
+            'created_at': self.created_at.isoformat() if self.created_at else None
+        }
+    
+    def __repr__(self):
+        return f'<Category {self.name}>'
+
+
+class Merchant(db.Model):
+    """Merchants table - stores unique merchant names"""
+    
+    __tablename__ = 'merchants'
+    
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    name = db.Column(db.String(255), unique=True, nullable=False, index=True)
+    normalized_name = db.Column(db.String(255), nullable=True, index=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    
+    # Relationships
+    transactions = db.relationship('Transaction', backref='merchant', lazy='dynamic')
+    
+    def to_dict(self):
+        """Convert to dictionary"""
+        return {
+            'id': self.id,
+            'name': self.name,
+            'normalized_name': self.normalized_name,
+            'created_at': self.created_at.isoformat() if self.created_at else None
+        }
+    
+    def __repr__(self):
+        return f'<Merchant {self.name}>'
+
+
+class Transaction(db.Model):
+    """Transactions table - stores all user transactions"""
+    
+    __tablename__ = 'transactions'
+    
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    user_id = db.Column(db.Integer, nullable=False, index=True)
+    merchant_id = db.Column(db.Integer, db.ForeignKey('merchants.id'), nullable=True, index=True)
+    raw_description = db.Column(db.Text, nullable=False)
+    cleaned_description = db.Column(db.Text, nullable=True)
+    amount = db.Column(db.Numeric(15, 2), nullable=False)
+    currency = db.Column(db.String(3), default='INR', nullable=False)
+    transaction_date = db.Column(db.DateTime, nullable=False, index=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    
+    # Relationships
+    predictions = db.relationship('Prediction', backref='transaction', lazy='dynamic', cascade='all, delete-orphan')
+    feedbacks = db.relationship('Feedback', backref='transaction', lazy='dynamic', cascade='all, delete-orphan')
+    
+    def to_dict(self):
+        """Convert to dictionary"""
+        return {
+            'id': self.id,
+            'user_id': self.user_id,
+            'merchant_id': self.merchant_id,
+            'merchant_name': self.merchant.name if self.merchant else None,
+            'raw_description': self.raw_description,
+            'cleaned_description': self.cleaned_description,
+            'amount': float(self.amount) if self.amount else 0.0,
+            'currency': self.currency,
+            'transaction_date': self.transaction_date.isoformat() if self.transaction_date else None,
+            'created_at': self.created_at.isoformat() if self.created_at else None
+        }
+    
+    def __repr__(self):
+        return f'<Transaction {self.id} - {self.raw_description[:30]}>'
+
+
+class Prediction(db.Model):
+    """Predictions table - stores ML model predictions"""
+    
+    __tablename__ = 'predictions'
+    
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    transaction_id = db.Column(db.Integer, db.ForeignKey('transactions.id'), nullable=False, index=True)
+    category_id = db.Column(db.Integer, db.ForeignKey('categories.id'), nullable=False, index=True)
+    confidence = db.Column(db.Float, nullable=False)
+    model_version = db.Column(db.String(50), nullable=True)
+    explanation = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    
+    def to_dict(self):
+        """Convert to dictionary"""
+        return {
+            'id': self.id,
+            'transaction_id': self.transaction_id,
+            'category_id': self.category_id,
+            'category_name': self.category.name if self.category else None,
+            'confidence': self.confidence,
+            'model_version': self.model_version,
+            'explanation': self.explanation,
+            'created_at': self.created_at.isoformat() if self.created_at else None
+        }
+    
+    def __repr__(self):
+        return f'<Prediction {self.id} - {self.category.name if self.category else "Unknown"}>'
+
+
+class Feedback(db.Model):
+    """Feedback table - stores user corrections for continuous learning"""
+    
+    __tablename__ = 'feedback'
+    
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    transaction_id = db.Column(db.Integer, db.ForeignKey('transactions.id'), nullable=False, index=True)
+    corrected_category_id = db.Column(db.Integer, db.ForeignKey('categories.id'), nullable=False)
+    user_id = db.Column(db.Integer, nullable=False, index=True)
+    note = db.Column(db.Text, nullable=True)
+    applied = db.Column(db.Boolean, default=False, nullable=False, index=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    applied_at = db.Column(db.DateTime, nullable=True)
+    
+    def to_dict(self):
+        """Convert to dictionary"""
+        return {
+            'id': self.id,
+            'transaction_id': self.transaction_id,
+            'corrected_category_id': self.corrected_category_id,
+            'corrected_category_name': self.correct_category_rel.name if self.correct_category_rel else None,
+            'user_id': self.user_id,
+            'note': self.note,
+            'applied': self.applied,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+            'applied_at': self.applied_at.isoformat() if self.applied_at else None
+        }
+    
+    def __repr__(self):
+        return f'<Feedback {self.id} - Applied: {self.applied}>'
+
+
+class TrainingLog(db.Model):
+    """Training Logs table - tracks model retraining history"""
+    
+    __tablename__ = 'training_logs'
+    
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    model_version = db.Column(db.String(50), nullable=False)
+    training_samples = db.Column(db.Integer, nullable=False)
+    accuracy = db.Column(db.Float, nullable=True)
+    f1_score = db.Column(db.Float, nullable=True)
+    feedback_count = db.Column(db.Integer, default=0)
+    training_duration_seconds = db.Column(db.Float, nullable=True)
+    notes = db.Column(db.Text, nullable=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
+    
+    def to_dict(self):
+        """Convert to dictionary"""
+        return {
+            'id': self.id,
+            'model_version': self.model_version,
+            'training_samples': self.training_samples,
+            'accuracy': self.accuracy,
+            'f1_score': self.f1_score,
+            'feedback_count': self.feedback_count,
+            'training_duration_seconds': self.training_duration_seconds,
+            'notes': self.notes,
+            'created_at': self.created_at.isoformat() if self.created_at else None
+        }
+    
+    def __repr__(self):
+        return f'<TrainingLog {self.model_version} - {self.created_at}>'
