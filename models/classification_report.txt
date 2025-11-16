@@ -1,0 +1,94 @@
+Classification Report
+================================================================================
+
+Class: Dining
+  Precision: 0.6320
+  Recall:    0.8264
+  F1-Score:  0.7163
+  Support:   1573.0
+
+Class: Education
+  Precision: 0.9253
+  Recall:    0.9696
+  F1-Score:  0.9470
+  Support:   626.0
+
+Class: Entertainment
+  Precision: 0.6401
+  Recall:    0.7869
+  F1-Score:  0.7059
+  Support:   1600.0
+
+Class: Fuel
+  Precision: 0.8951
+  Recall:    0.9755
+  F1-Score:  0.9335
+  Support:   612.0
+
+Class: Groceries
+  Precision: 0.6588
+  Recall:    0.7003
+  F1-Score:  0.6789
+  Support:   2382.0
+
+Class: Healthcare
+  Precision: 0.6267
+  Recall:    0.6542
+  F1-Score:  0.6402
+  Support:   2438.0
+
+Class: Insurance
+  Precision: 0.9567
+  Recall:    0.9904
+  F1-Score:  0.9733
+  Support:   625.0
+
+Class: Investment
+  Precision: 0.9209
+  Recall:    0.9643
+  F1-Score:  0.9421
+  Support:   616.0
+
+Class: Others
+  Precision: 0.9244
+  Recall:    0.9792
+  F1-Score:  0.9510
+  Support:   624.0
+
+Class: Shopping
+  Precision: 0.7716
+  Recall:    0.4980
+  F1-Score:  0.6053
+  Support:   5482.0
+
+Class: Transfer
+  Precision: 0.8567
+  Recall:    0.9508
+  F1-Score:  0.9013
+  Support:   610.0
+
+Class: Travel
+  Precision: 0.6221
+  Recall:    0.6779
+  F1-Score:  0.6488
+  Support:   2394.0
+
+Class: Utilities
+  Precision: 0.6793
+  Recall:    0.8170
+  F1-Score:  0.7418
+  Support:   1880.0
+
+--------------------------------------------------------------------------------
+Accuracy: 0.7138
+
+Macro Average:
+  Precision: 0.7777
+  Recall:    0.8300
+  F1-Score:  0.7989
+
+Weighted Average:
+  Precision: 0.7224
+  Recall:    0.7138
+  F1-Score:  0.7081
+================================================================================

@@ -1,0 +1,59 @@
+{
+  "categories": {
+    "Dining": {
+      "keywords": ["starbucks", "cafe coffee day", "ccd", "zomato", "swiggy", "ubereats", "food", "restaurant", "cafe", "mcdonald", "kfc", "dominos", "pizza hut", "subway", "burger king"],
+      "description": "Food and beverage purchases, restaurants, cafes, food delivery"
+    },
+    "Groceries": {
+      "keywords": ["dmart", "bigbasket", "jiomart", "reliance fresh", "more", "spencer", "grofers", "blinkit", "zepto", "grocery", "supermarket"],
+      "description": "Grocery shopping, supermarkets, daily essentials"
+    },
+    "Fuel": {
+      "keywords": ["iocl", "hpcl", "bpcl", "shell", "petrol", "diesel", "fuel", "gas station", "cng"],
+      "description": "Fuel and petrol purchases"
+    },
+    "Travel": {
+      "keywords": ["uber", "ola", "rapido", "metro", "irctc", "makemytrip", "goibibo", "cleartrip", "redbus", "train", "flight", "bus", "taxi", "cab"],
+      "description": "Transportation, travel bookings, ride-sharing"
+    },
+    "Shopping": {
+      "keywords": ["amazon", "flipkart", "myntra", "ajio", "nykaa", "meesho", "snapdeal", "shopping", "online", "ecommerce"],
+      "description": "Online and offline shopping, e-commerce"
+    },
+    "Entertainment": {
+      "keywords": ["netflix", "amazon prime", "hotstar", "spotify", "youtube", "bookmyshow", "paytm insider", "movie", "subscription", "music"],
+      "description": "Entertainment subscriptions, movie tickets, streaming services"
+    },
+    "Utilities": {
+      "keywords": ["electricity", "water", "gas", "internet", "broadband", "mobile recharge", "dth", "bill payment", "airtel", "jio", "vi"],
+      "description": "Utility bills, recharges, mobile, internet"
+    },
+    "Healthcare": {
+      "keywords": ["apollo", "practo", "pharmeasy", "netmeds", "1mg", "hospital", "clinic", "pharmacy", "medicine", "doctor"],
+      "description": "Medical expenses, pharmacy, healthcare services"
+    },
+    "Education": {
+      "keywords": ["udemy", "coursera", "byju", "unacademy", "school", "college", "tuition", "course", "book", "education"],
+      "description": "Educational expenses, courses, books, tuition"
+    },
+    "Insurance": {
+      "keywords": ["lic", "hdfc life", "icici prudential", "insurance", "policy", "premium"],
+      "description": "Insurance premiums and policy payments"
+    },
+    "Investment": {
+      "keywords": ["mutual fund", "sip", "zerodha", "upstox", "groww", "stock", "equity", "investment"],
+      "description": "Investment transactions, mutual funds, stocks"
+    },
+    "Transfer": {
+      "keywords": ["transfer", "neft", "rtgs", "imps", "upi", "sent to", "payment to"],
+      "description": "Money transfers and peer-to-peer payments"
+    },
+    "Others": {
+      "keywords": ["atm", "withdrawal", "cash", "miscellaneous", "other"],
+      "description": "Uncategorized or miscellaneous transactions"
+    }
+  },
+  "default_category": "Others",
+  "confidence_threshold": 0.5,
+  "version": "1.0.0"
+}

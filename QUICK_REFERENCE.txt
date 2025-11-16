@@ -1,0 +1,161 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                                                              ║
+║                      🚀 DhanMitra AI - Quick Reference                      ║
+║                  Transaction Categorization ML Pipeline                      ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 📦 SETUP COMMANDS                                                            │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  macOS/Linux:                Windows:
+  ────────────                ────────
+  ./setup_env.sh              setup_env.bat
+  source venv/bin/activate    venv\Scripts\activate
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 🎯 CORE COMMANDS                                                             │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  Test Installation:
+  python test_installation.py
+
+  Train Model:
+  python src/train.py
+
+  Interactive Inference:
+  python src/inference.py --mode interactive
+
+  Batch Prediction:
+  python src/inference.py --mode batch --input file.csv --output predictions.csv
+
+  Collect Feedback:
+  python src/feedback.py --interactive
+
+  View Feedback Stats:
+  python src/feedback.py --stats
+
+  Retrain with Feedback:
+  python src/feedback.py --retrain data/raw/credit_card_transactions.csv
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 📂 KEY FILES                                                                 │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  Dataset:              data/raw/credit_card_transactions.csv
+  Categories:           config/categories.json
+  Settings:             config/settings.py
+  
+  Models:               models/classifier.pkl
+                        models/label_encoder.pkl
+                        models/embeddings_cache.pkl
+  
+  Visualizations:       models/confusion_matrix.png
+                        models/category_distribution.png
+  
+  Metrics:              models/classification_report.txt
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 🔧 MODULES                                                                   │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  src/preprocess.py       → Text cleaning & normalization
+  src/augment.py          → Data augmentation
+  src/model.py            → Embedding & classification
+  src/train.py            → Training pipeline
+  src/inference.py        → Real-time prediction
+  src/explainability.py   → LIME/SHAP explanations
+  src/feedback.py         → Continuous learning
+  src/utils.py            → Helper functions
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 📊 CATEGORIES (13)                                                           │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  1. Dining           → Restaurants, cafes, food delivery
+  2. Groceries        → Supermarkets, daily essentials
+  3. Fuel             → Petrol stations
+  4. Travel           → Transportation, bookings
+  5. Shopping         → E-commerce, retail
+  6. Entertainment    → Streaming, movies
+  7. Utilities        → Bills, recharges
+  8. Healthcare       → Medical, pharmacy
+  9. Education        → Courses, books
+  10. Insurance       → Policy payments
+  11. Investment      → Mutual funds, stocks
+  12. Transfer        → P2P payments
+  13. Others          → Miscellaneous
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 🎯 EXPECTED PERFORMANCE                                                      │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  Training Accuracy:    ~92%
+  Test Accuracy:        ~90%
+  F1 Score (weighted):  ~90%
+  Inference Speed:      <100ms (with cache)
+  Model Size:           ~150MB
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 🔄 TYPICAL WORKFLOW                                                          │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  1. Setup environment        → ./setup_env.sh
+  2. Verify installation      → python test_installation.py
+  3. Train model              → python src/train.py
+  4. Review metrics           → Check models/*.png and *.txt
+  5. Test predictions         → python src/inference.py --mode interactive
+  6. Collect feedback         → python src/feedback.py --interactive
+  7. Retrain periodically     → python src/feedback.py --retrain ...
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 💡 QUICK TIPS                                                                │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  • Add keywords to config/categories.json for better accuracy
+  • Retrain weekly with user feedback for continuous improvement
+  • Monitor feedback statistics to identify problem categories
+  • Use batch mode for processing large transaction files
+  • Cache embeddings are automatically saved for faster inference
+  • Check confusion matrix to identify misclassification patterns
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 🐛 TROUBLESHOOTING                                                           │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  Dependencies fail:        pip install --upgrade pip
+                           pip install -r requirements.txt --no-cache-dir
+
+  Dataset not found:        Check data/raw/credit_card_transactions.csv
+
+  Memory error:             Reduce AUGMENTATION_FACTOR in config/settings.py
+
+  Slow inference:           First prediction loads model (slower)
+                           Subsequent predictions use cache (faster)
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 📚 DOCUMENTATION                                                             │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  README.md               → Full documentation
+  PROJECT_COMPLETE.md     → Setup completion guide
+  notebooks/EDA.ipynb     → Data exploration
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ 🎉 SUCCESS CHECKLIST                                                         │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+  □ Environment setup completed (./setup_env.sh)
+  □ Installation verified (python test_installation.py)
+  □ Model trained successfully (python src/train.py)
+  □ Accuracy > 85%
+  □ Inference working (python src/inference.py --mode interactive)
+  □ Reviewed confusion matrix and classification report
+  □ Ready for production use!
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                                                              ║
+║              🎯 You're all set! Start with: python src/train.py             ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
