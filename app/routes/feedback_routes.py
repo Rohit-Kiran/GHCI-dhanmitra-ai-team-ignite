@@ -14,7 +14,7 @@ def submit_feedback():
         if not data:
             return validation_error_response({"error": "Request body is required"})
         
-        required_fields = ['transaction_id', 'corrected_category', 'user_id']
+        required_fields = ['transaction_id', 'corrected_category']
         missing_fields = [field for field in required_fields if field not in data]
         
         if missing_fields:
@@ -24,18 +24,15 @@ def submit_feedback():
             })
         
         transaction_id = data.get('transaction_id')
-        corrected_category = data.get('corrected_category', '').strip()
-        user_id = data.get('user_id', '').strip()
-        note = data.get('note', '').strip() or None
+        corrected_category = data.get('corrected_category', '').strip() if data.get('corrected_category') else ''
+        user_id = data.get('user_id', 'demo_user')
+        note = data.get('note', '').strip() if data.get('note') else None
         
         if not isinstance(transaction_id, int):
             return validation_error_response({"transaction_id": "Must be an integer"})
         
         if not corrected_category:
             return validation_error_response({"corrected_category": "Category name cannot be empty"})
-        
-        if not user_id:
-            return validation_error_response({"user_id": "User ID cannot be empty"})
         
         feedback = FeedbackService.submit_feedback(
             transaction_id=transaction_id,
