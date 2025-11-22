@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { 
   CreditCard, 
   TrendingUp, 
@@ -13,14 +13,18 @@ import {
   ArrowRight,
   Wallet,
   PieChart,
-  Activity
+  Activity,
+  Bell,
+  Settings,
+  User,
+  Menu,
+  Search
 } from 'lucide-react';
 import { healthCheck, getTransactions } from '../services/api';
 
 export default function HomePage() {
   const navigate = useNavigate();
   const [showBalance, setShowBalance] = useState(true);
-  const [backendStatus, setBackendStatus] = useState('checking');
   const [stats, setStats] = useState({
     totalBalance: 0,
     totalSpent: 0,
@@ -28,31 +32,35 @@ export default function HomePage() {
   });
 
   useEffect(() => {
+    const checkBackendAndLoadData = async () => {
+      try {
+        const healthResponse = await healthCheck();
+        if (healthResponse.success) {
+          // Load transaction data for stats
+          const transResponse = await getTransactions({ limit: 100 });
+          if (transResponse.success) {
+            const transactions = transResponse.data.transactions;
+            const totalSpent = transactions.reduce((sum, t) => sum + t.amount, 0);
+            setStats({
+              totalBalance: 125000.50, // Reduced balance for demo
+              totalSpent: totalSpent,
+              transactionCount: transactions.length
+            });
+          }
+        }
+      } catch (error) {
+        console.error('Failed to load stats:', error);
+        // Set default stats even if API fails
+        setStats({
+          totalBalance: 125000.50,
+          totalSpent: 0,
+          transactionCount: 0
+        });
+      }
+    };
+    
     checkBackendAndLoadData();
   }, []);
-
-  const checkBackendAndLoadData = async () => {
-    try {
-      const healthResponse = await healthCheck();
-      if (healthResponse.success) {
-        setBackendStatus('connected');
-        
-        // Load transaction data for stats
-        const transResponse = await getTransactions({ user_id: '1', limit: 100 });
-        if (transResponse.success) {
-          const transactions = transResponse.data.transactions;
-          const totalSpent = transactions.reduce((sum, t) => sum + t.amount, 0);
-          setStats({
-            totalBalance: 2450000.50, // Mock balance
-            totalSpent: totalSpent,
-            transactionCount: transactions.length
-          });
-        }
-      }
-    } catch (error) {
-      setBackendStatus('disconnected');
-    }
-  };
 
   const quickActions = [
     { icon: Send, label: 'Send Money', color: 'bg-blue-500', route: '/transactions' },
@@ -74,35 +82,43 @@ export default function HomePage() {
       <motion.header
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        className="bg-white shadow-sm border-b border-slate-200"
+        className="bg-gradient-to-r from-blue-700 via-blue-600 to-blue-700 shadow-lg"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center shadow-lg">
-                <Activity className="text-white" size={24} />
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-lg">
+                <Activity className="text-blue-600" size={28} />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-slate-900">Dhan Bank</h1>
-                <p className="text-xs text-slate-500">Your trusted banking partner</p>
+                <h1 className="text-2xl font-bold text-white">Dhan Bank</h1>
+                <p className="text-xs text-blue-100">Your trusted banking partner</p>
               </div>
             </div>
             
-            <div className="flex items-center gap-4">
-              <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium ${
-                backendStatus === 'connected' 
-                  ? 'bg-green-100 text-green-700' 
-                  : 'bg-red-100 text-red-700'
-              }`}>
-                <div className={`w-2 h-2 rounded-full ${
-                  backendStatus === 'connected' ? 'bg-green-500' : 'bg-red-500'
-                }`} />
-                {backendStatus === 'connected' ? 'Connected' : 'Offline'}
-              </div>
+            <div className="flex items-center gap-3">
+              <button className="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                <Search className="text-white" size={20} />
+              </button>
+              <button className="p-2 hover:bg-white/10 rounded-lg transition-colors relative">
+                <Bell className="text-white" size={20} />
+                <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+              </button>
+              <button className="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                <Settings className="text-white" size={20} />
+              </button>
+              <button className="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                <User className="text-white" size={20} />
+              </button>
+              <button className="p-2 hover:bg-white/10 rounded-lg transition-colors">
+                <Menu className="text-white" size={20} />
+              </button>
+              
+              <div className="h-8 w-px bg-white/20 mx-2"></div>
               
               <button
                 onClick={() => navigate('/transactions')}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium text-sm flex items-center gap-2"
+                className="px-5 py-2.5 bg-white text-blue-600 rounded-lg hover:bg-blue-50 transition-colors font-semibold text-sm flex items-center gap-2 shadow-md"
               >
                 Transactions
                 <ArrowRight size={16} />
@@ -113,45 +129,59 @@ export default function HomePage() {
       </motion.header>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Balance Card */}
+        {/* Balance Card with Card Image */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 rounded-3xl p-8 shadow-2xl mb-8 relative overflow-hidden"
+          className="bg-gradient-to-br from-blue-700 via-blue-800 to-blue-900 rounded-3xl p-8 shadow-2xl mb-8 relative overflow-hidden border-2 border-blue-600"
         >
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white opacity-5 rounded-full -mr-32 -mt-32" />
-          <div className="absolute bottom-0 left-0 w-48 h-48 bg-white opacity-5 rounded-full -ml-24 -mb-24" />
+          {/* Card chip and design elements */}
+          <div className="absolute top-8 right-8 w-16 h-16 bg-gradient-to-br from-yellow-400 to-yellow-600 rounded-lg opacity-80" />
+          <div className="absolute top-10 right-10 w-12 h-12 bg-gradient-to-br from-yellow-300 to-yellow-500 rounded-lg" />
+          
+          <div className="absolute bottom-0 right-0 w-96 h-96 bg-gradient-to-br from-blue-400/10 to-blue-200/10 rounded-full -mr-48 -mb-48" />
           
           <div className="relative z-10">
             <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-2 text-blue-100">
-                <Wallet size={20} />
-                <span className="text-sm font-medium">Total Balance</span>
+              <div className="flex items-center gap-2 text-slate-300">
+                <Wallet size={24} />
+                <span className="text-base font-semibold">Dhan Bank Platinum</span>
               </div>
               <button
                 onClick={() => setShowBalance(!showBalance)}
                 className="p-2 hover:bg-white/10 rounded-full transition-colors"
               >
-                {showBalance ? <Eye className="text-white" size={20} /> : <EyeOff className="text-white" size={20} />}
+                {showBalance ? <Eye className="text-white" size={22} /> : <EyeOff className="text-white" size={22} />}
               </button>
             </div>
             
             <div className="mb-8">
-              <h2 className="text-5xl font-bold text-white mb-2">
+              <p className="text-slate-400 text-sm mb-2 font-medium">Available Balance</p>
+              <h2 className="text-6xl font-bold text-white mb-1">
                 {showBalance ? `₹${stats.totalBalance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '₹••••••••'}
               </h2>
-              <p className="text-blue-200 text-sm">Available Balance</p>
             </div>
 
-            <div className="grid grid-cols-2 gap-6">
-              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4">
-                <p className="text-blue-200 text-sm mb-1">Total Spent</p>
-                <p className="text-white text-2xl font-bold">₹{stats.totalSpent.toLocaleString('en-IN')}</p>
+            <div className="grid grid-cols-2 gap-6 mb-6">
+              <div className="bg-white/5 backdrop-blur-sm rounded-xl p-5 border border-white/10">
+                <p className="text-slate-400 text-sm mb-2 font-medium">Total Spent</p>
+                <p className="text-white text-3xl font-bold">₹{stats.totalSpent.toLocaleString('en-IN')}</p>
               </div>
-              <div className="bg-white/10 backdrop-blur-sm rounded-xl p-4">
-                <p className="text-blue-200 text-sm mb-1">Transactions</p>
-                <p className="text-white text-2xl font-bold">{stats.transactionCount}</p>
+              <div className="bg-white/5 backdrop-blur-sm rounded-xl p-5 border border-white/10">
+                <p className="text-slate-400 text-sm mb-2 font-medium">Transactions</p>
+                <p className="text-white text-3xl font-bold">{stats.transactionCount}</p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-slate-400 text-xs mb-1">Card Number</p>
+                <p className="text-white font-mono text-lg tracking-wider">•••• •••• •••• 4829</p>
+              </div>
+              <div className="text-right">
+                <p className="text-slate-400 text-xs mb-1">Valid Thru</p>
+                <p className="text-white font-mono text-lg">12/27</p>
               </div>
             </div>
           </div>
@@ -164,7 +194,7 @@ export default function HomePage() {
           transition={{ delay: 0.2 }}
           className="mb-8"
         >
-          <h3 className="text-xl font-bold text-slate-800 mb-4">Quick Actions</h3>
+          <h3 className="text-2xl font-bold text-slate-800 mb-5">Quick Actions</h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {quickActions.map((action, index) => (
               <motion.button
@@ -173,12 +203,12 @@ export default function HomePage() {
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.3 + index * 0.05 }}
                 onClick={() => navigate(action.route)}
-                className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all hover:-translate-y-1 group"
+                className="bg-white rounded-2xl p-7 shadow-lg border-2 border-slate-200 hover:border-blue-300 hover:shadow-2xl transition-all hover:-translate-y-1 group"
               >
-                <div className={`${action.color} w-14 h-14 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                  <action.icon className="text-white" size={28} />
+                <div className={`${action.color} w-16 h-16 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-md`}>
+                  <action.icon className="text-white" size={30} />
                 </div>
-                <p className="text-slate-800 font-semibold text-sm">{action.label}</p>
+                <p className="text-slate-800 font-bold text-base">{action.label}</p>
               </motion.button>
             ))}
           </div>
@@ -190,25 +220,25 @@ export default function HomePage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
         >
-          <h3 className="text-xl font-bold text-slate-800 mb-4">Banking Services</h3>
-          <div className="grid md:grid-cols-2 gap-4">
+          <h3 className="text-2xl font-bold text-slate-800 mb-5">Banking Services</h3>
+          <div className="grid md:grid-cols-2 gap-5">
             {services.map((service, index) => (
               <motion.div
                 key={service.title}
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.5 + index * 0.1 }}
-                className="bg-white rounded-xl p-6 shadow-md hover:shadow-lg transition-shadow cursor-pointer group"
+                className="bg-white rounded-xl p-7 shadow-lg border-2 border-slate-200 hover:border-blue-300 hover:shadow-2xl transition-all cursor-pointer group"
               >
-                <div className="flex items-center gap-4">
-                  <div className={`${service.color} bg-opacity-10 w-12 h-12 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform`}>
-                    <service.icon className={service.color} size={24} />
+                <div className="flex items-center gap-5">
+                  <div className={`${service.color} bg-opacity-10 w-16 h-16 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform border-2 border-current border-opacity-20`}>
+                    <service.icon className={service.color} size={28} />
                   </div>
-                  <div>
-                    <h4 className="text-slate-900 font-semibold mb-1">{service.title}</h4>
-                    <p className="text-slate-500 text-sm">{service.desc}</p>
+                  <div className="flex-1">
+                    <h4 className="text-slate-900 font-bold text-lg mb-1">{service.title}</h4>
+                    <p className="text-slate-600 text-sm font-medium">{service.desc}</p>
                   </div>
-                  <ArrowRight className="text-slate-400 ml-auto group-hover:translate-x-1 transition-transform" size={20} />
+                  <ArrowRight className="text-slate-400 ml-auto group-hover:translate-x-2 group-hover:text-blue-600 transition-all" size={22} />
                 </div>
               </motion.div>
             ))}

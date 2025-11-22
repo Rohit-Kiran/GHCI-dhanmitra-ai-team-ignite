@@ -73,6 +73,15 @@ class PredictionService:
             # Use cleaned description for prediction
             text = transaction.cleaned_description or transaction.raw_description
             
+            # Translate to English if needed
+            from app.services.translation_service import TranslationService
+            translation_result = TranslationService.translate_transaction_description(text)
+            
+            if translation_result['was_translated']:
+                # Use translated text for prediction
+                text = translation_result['translated']
+                print(f"🌍 Using translated text for prediction: {translation_result['original']} → {text}")
+            
             # Get prediction from ML model
             result = engine.predict_category(text)
             

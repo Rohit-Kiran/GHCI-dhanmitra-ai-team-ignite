@@ -54,8 +54,15 @@ class TransactionService:
         if not isinstance(transaction_date, datetime):
             raise ValueError("transaction_date must be datetime or ISO string")
         
+        # Translate to English if needed (before cleaning)
+        from app.services.translation_service import TranslationService
+        translation_result = TranslationService.translate_transaction_description(raw_description)
+        
+        # Use translated text if available
+        text_for_cleaning = translation_result['translated'] if translation_result['was_translated'] else raw_description
+        
         # Clean the description
-        cleaned_description = clean_transaction_text(raw_description)
+        cleaned_description = clean_transaction_text(text_for_cleaning)
         
         # Extract and link merchant
         merchant = TransactionService._get_or_create_merchant(raw_description, cleaned_description)

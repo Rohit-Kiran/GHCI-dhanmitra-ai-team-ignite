@@ -31,7 +31,7 @@ function App() {
   const fetchTransactions = async () => {
     try {
       setLoading(true);
-      const response = await getTransactions({ user_id: '1', limit: 100 });
+      const response = await getTransactions({ limit: 100 });
       if (response.success) {
         setTransactions(response.data.transactions);
       }
@@ -47,14 +47,10 @@ function App() {
     fetchTransactions();
   }, []);
 
-    const handleAddTransaction = (newTransaction) => {
-    const transactionWithId = {
-      ...newTransaction,
-      id: transactions.length + 1,
-      created_at: new Date().toISOString()
-    };
-    setTransactions([transactionWithId, ...transactions]);
+  const handleAddTransaction = () => {
     setShowAddModal(false);
+    // Refresh transactions to get the newly added transaction from database
+    fetchTransactions();
   };
 
   const handleFeedbackClick = (transaction) => {

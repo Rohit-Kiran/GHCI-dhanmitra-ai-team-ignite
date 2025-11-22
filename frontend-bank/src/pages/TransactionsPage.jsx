@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { ArrowLeft, List, BarChart3, Activity } from 'lucide-react';
 import TransactionList from '../components/TransactionList';
 import Dashboard from '../components/Dashboard';
@@ -36,7 +36,7 @@ export default function TransactionsPage() {
   const fetchTransactions = async () => {
     try {
       setLoading(true);
-      const response = await getTransactions({ user_id: '1', limit: 100 });
+      const response = await getTransactions({ limit: 100 });
       if (response.success) {
         setTransactions(response.data.transactions);
       }

@@ -1,185 +1,149 @@
 """
-Load Demo Data into Database
-Populates the database with rich transaction data for demo purposes
+DhanMitra AI - Rich Demo Data Loader  
+Loads 60 diverse transactions for competition demo
 """
 
 import sys
-import os
-from datetime import datetime, timedelta
+from pathlib import Path
 import random
+from datetime import datetime, timedelta
 
-# Add parent directory to path to import app modules
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, str(Path(__file__).parent))
 
-from app import app
-from app.db import db
-from app.models import Transaction, Prediction, Category
-from decimal import Decimal
+from app import create_app, db
+from app.models import Transaction
+from app.services import PredictionService
 
-
-def clear_existing_data():
-    """Clear existing transactions and predictions"""
-    print("🗑️  Clearing existing data...")
-    with app.app_context():
-        Prediction.query.delete()
-        Transaction.query.delete()
-        db.session.commit()
-    print("✅ Existing data cleared")
-
+# 60 diverse transactions across all categories
+DEMO_TRANSACTIONS = [
+    # Dining (10)
+    {"raw_description": "Starbucks Coffee", "amount": 350, "user_id": "user_001"},
+    {"raw_description": "Zomato Food Delivery", "amount": 450, "user_id": "user_001"},
+    {"raw_description": "Swiggy Restaurant", "amount": 520, "user_id": "user_001"},
+    {"raw_description": "McDonalds", "amount": 280, "user_id": "user_001"},
+    {"raw_description": "Dominos Pizza", "amount": 650, "user_id": "user_001"},
+    {"raw_description": "KFC Meal", "amount": 580, "user_id": "user_001"},
+    {"raw_description": "Cafe Coffee Day", "amount": 250, "user_id": "user_001"},
+    {"raw_description": "Burger King", "amount": 320, "user_id": "user_001"},
+    {"raw_description": "Subway Sandwich", "amount": 280, "user_id": "user_001"},
+    {"raw_description": "पिज़्ज़ा हट", "amount": 700, "user_id": "user_001"},
+    
+    # Groceries (10)
+    {"raw_description": "DMart Supermarket", "amount": 2450, "user_id": "user_001"},
+    {"raw_description": "BigBasket Grocery", "amount": 1850, "user_id": "user_001"},
+    {"raw_description": "Reliance Fresh", "amount": 1320, "user_id": "user_001"},
+    {"raw_description": "More Supermarket", "amount": 980, "user_id": "user_001"},
+    {"raw_description": "Spencers Retail", "amount": 1650, "user_id": "user_001"},
+    {"raw_description": "Blinkit Delivery", "amount": 650, "user_id": "user_001"},
+    {"raw_description": "Zepto Quick", "amount": 550, "user_id": "user_001"},
+    {"raw_description": "JioMart", "amount": 1890, "user_id": "user_001"},
+    {"raw_description": "किराना स्टोर", "amount": 450, "user_id": "user_001"},
+    {"raw_description": "Grofers Fresh", "amount": 380, "user_id": "user_001"},
+    
+    # Shopping (10)
+    {"raw_description": "Amazon Shopping", "amount": 3250, "user_id": "user_001"},
+    {"raw_description": "Flipkart", "amount": 4500, "user_id": "user_001"},
+    {"raw_description": "Myntra Fashion", "amount": 2850, "user_id": "user_001"},
+    {"raw_description": "Ajio Online", "amount": 1950, "user_id": "user_001"},
+    {"raw_description": "Nykaa Beauty", "amount": 1450, "user_id": "user_001"},
+    {"raw_description": "Meesho App", "amount": 850, "user_id": "user_001"},
+    {"raw_description": "Snapdeal", "amount": 1250, "user_id": "user_001"},
+    {"raw_description": "Shoppers Stop", "amount": 3850, "user_id": "user_001"},
+    {"raw_description": "Decathlon Sports", "amount": 2450, "user_id": "user_001"},
+    {"raw_description": "H&M Fashion", "amount": 2180, "user_id": "user_001"},
+    
+    # Travel (10)
+    {"raw_description": "Uber Ride", "amount": 650, "user_id": "user_001"},
+    {"raw_description": "Ola Cab", "amount": 280, "user_id": "user_001"},
+    {"raw_description": "Rapido Bike", "amount": 120, "user_id": "user_001"},
+    {"raw_description": "Delhi Metro", "amount": 500, "user_id": "user_001"},
+    {"raw_description": "IRCTC Train", "amount": 1850, "user_id": "user_001"},
+    {"raw_description": "MakeMyTrip Flight", "amount": 8500, "user_id": "user_001"},
+    {"raw_description": "Goibibo Hotel", "amount": 4500, "user_id": "user_001"},
+    {"raw_description": "Cleartrip Bus", "amount": 950, "user_id": "user_001"},
+    {"raw_description": "RedBus Ticket", "amount": 750, "user_id": "user_001"},
+    {"raw_description": "OYO Hotel", "amount": 2250, "user_id": "user_001"},
+    
+    # Fuel (5)
+    {"raw_description": "Indian Oil Petrol", "amount": 2500, "user_id": "user_001"},
+    {"raw_description": "HPCL Fuel", "amount": 2200, "user_id": "user_001"},
+    {"raw_description": "BPCL Diesel", "amount": 3100, "user_id": "user_001"},
+    {"raw_description": "Shell Station", "amount": 1850, "user_id": "user_001"},
+    {"raw_description": "पेट्रोल पंप", "amount": 2000, "user_id": "user_001"},
+    
+    # Entertainment (5)
+    {"raw_description": "Netflix", "amount": 799, "user_id": "user_001"},
+    {"raw_description": "Amazon Prime", "amount": 299, "user_id": "user_001"},
+    {"raw_description": "Hotstar", "amount": 499, "user_id": "user_001"},
+    {"raw_description": "Spotify", "amount": 119, "user_id": "user_001"},
+    {"raw_description": "BookMyShow", "amount": 650, "user_id": "user_001"},
+    
+    # Utilities (5)
+    {"raw_description": "Electricity Bill", "amount": 1850, "user_id": "user_001"},
+    {"raw_description": "Jio Recharge", "amount": 599, "user_id": "user_001"},
+    {"raw_description": "Airtel Broadband", "amount": 999, "user_id": "user_001"},
+    {"raw_description": "Tata Sky DTH", "amount": 450, "user_id": "user_001"},
+    {"raw_description": "Water Bill", "amount": 380, "user_id": "user_001"},
+    
+    # Healthcare (3)
+    {"raw_description": "Apollo Pharmacy", "amount": 850, "user_id": "user_001"},
+    {"raw_description": "Practo Doctor", "amount": 500, "user_id": "user_001"},
+    {"raw_description": "PharmEasy", "amount": 650, "user_id": "user_001"},
+    
+    # Education (2)
+    {"raw_description": "Udemy Course", "amount": 1499, "user_id": "user_001"},
+    {"raw_description": "Coursera", "amount": 3999, "user_id": "user_001"},
+]
 
 def load_demo_data():
-    """Load comprehensive demo data"""
-    print("📊 Loading demo data...")
+    print("=" * 80)
+    print("DhanMitra AI - Loading Demo Data")
+    print("=" * 80)
+    
+    app = create_app()
     
     with app.app_context():
-        # Get all categories
-        categories = {cat.name: cat for cat in Category.query.all()}
+        print(f"\n📊 Loading {len(DEMO_TRANSACTIONS)} transactions...")
         
-        # Demo transactions data
-        demo_transactions = [
-            # Groceries
-            ("SWIGGY INSTAMART BANGALORE", 1245.50, "Groceries", 0.92, "swiggy, instamart"),
-            ("BIGBASKET ORDER #12345", 2340.00, "Groceries", 0.89, "bigbasket"),
-            ("DMART BANGALORE", 1567.80, "Groceries", 0.91, "dmart"),
-            ("RELIANCE FRESH", 892.30, "Groceries", 0.88, "reliance, fresh"),
-            ("MORE SUPERMARKET", 1123.50, "Groceries", 0.87, "more, supermarket"),
-            
-            # Dining
-            ("SWIGGY FOOD ORDER", 456.00, "Dining", 0.94, "swiggy, food"),
-            ("ZOMATO RESTAURANT", 789.50, "Dining", 0.93, "zomato, restaurant"),
-            ("STARBUCKS COFFEE", 385.00, "Dining", 0.90, "starbucks, coffee"),
-            ("DOMINOS PIZZA", 599.00, "Dining", 0.91, "dominos, pizza"),
-            ("MCDONALDS", 450.50, "Dining", 0.89, "mcdonalds"),
-            ("BURGER KING", 320.00, "Dining", 0.88, "burger, king"),
-            ("CAFE COFFEE DAY", 275.00, "Dining", 0.86, "cafe, coffee"),
-            
-            # Entertainment
-            ("NETFLIX.COM SUBSCRIPTION", 799.00, "Entertainment", 0.95, "netflix, subscription"),
-            ("AMAZON PRIME VIDEO", 299.00, "Entertainment", 0.94, "amazon, prime, video"),
-            ("SPOTIFY PREMIUM", 119.00, "Entertainment", 0.93, "spotify, premium"),
-            ("BOOKMYSHOW TICKETS", 650.00, "Entertainment", 0.90, "bookmyshow, tickets"),
-            ("PVR CINEMAS", 800.00, "Entertainment", 0.91, "pvr, cinemas"),
-            
-            # Fuel
-            ("INDIAN OIL PETROL PUMP", 2500.00, "Fuel", 0.93, "indian, oil, petrol"),
-            ("HP PETROL PUMP BANGALORE", 2200.00, "Fuel", 0.92, "hp, petrol"),
-            ("BHARAT PETROLEUM", 1800.00, "Fuel", 0.91, "bharat, petroleum"),
-            
-            # Healthcare
-            ("APOLLO PHARMACY", 567.00, "Healthcare", 0.89, "apollo, pharmacy"),
-            ("MEDLIFE MEDICINES", 890.50, "Healthcare", 0.88, "medlife, medicines"),
-            ("PRACTO CONSULTATION", 500.00, "Healthcare", 0.87, "practo, consultation"),
-            
-            # Shopping
-            ("AMAZON.IN ORDER", 3456.00, "Shopping", 0.86, "amazon, order"),
-            ("FLIPKART PURCHASE", 2890.00, "Shopping", 0.85, "flipkart, purchase"),
-            ("MYNTRA FASHION", 1999.00, "Shopping", 0.84, "myntra, fashion"),
-            ("AJIO CLOTHING", 2456.00, "Shopping", 0.83, "ajio, clothing"),
-            
-            # Travel
-            ("UBER RIDE", 234.50, "Travel", 0.90, "uber, ride"),
-            ("OLA CABS", 189.00, "Travel", 0.89, "ola, cabs"),
-            ("RAPIDO BIKE", 67.00, "Travel", 0.88, "rapido, bike"),
-            ("IRCTC TRAIN TICKET", 1245.00, "Travel", 0.92, "irctc, train, ticket"),
-            ("MAKEMYTRIP FLIGHT", 8900.00, "Travel", 0.91, "makemytrip, flight"),
-            
-            # Utilities
-            ("BESCOM ELECTRICITY BILL", 1567.00, "Utilities", 0.87, "bescom, electricity, bill"),
-            ("JIO RECHARGE", 399.00, "Utilities", 0.90, "jio, recharge"),
-            ("AIRTEL POSTPAID", 599.00, "Utilities", 0.89, "airtel, postpaid"),
-            
-            # Bills & Recharge
-            ("DTH RECHARGE TATASKY", 450.00, "Bills & Recharge", 0.88, "dth, recharge, tatasky"),
-            ("BSNL BROADBAND", 799.00, "Bills & Recharge", 0.87, "bsnl, broadband"),
-            
-            # Insurance
-            ("LIC PREMIUM PAYMENT", 15000.00, "Insurance", 0.92, "lic, premium, payment"),
-            ("HDFC LIFE INSURANCE", 12000.00, "Insurance", 0.91, "hdfc, life, insurance"),
-            
-            # Education
-            ("UDEMY COURSE PURCHASE", 799.00, "Education", 0.86, "udemy, course"),
-            ("COURSERA SUBSCRIPTION", 3999.00, "Education", 0.85, "coursera, subscription"),
-            
-            # Transfer
-            ("UPI-JOHN DOE-9876543210", 5000.00, "Transfer", 0.75, "upi, transfer"),
-            ("NEFT TRANSFER", 10000.00, "Transfer", 0.76, "neft, transfer"),
-        ]
+        base_date = datetime.now() - timedelta(days=30)
+        success = 0
+        cats = {}
         
-        # Get date range for past 30 days
-        end_date = datetime.now()
-        start_date = end_date - timedelta(days=30)
+        for i, t in enumerate(DEMO_TRANSACTIONS, 1):
+            try:
+                transaction = Transaction(
+                    user_id=t['user_id'],
+                    raw_description=t['raw_description'],
+                    amount=float(t['amount']),
+                    currency='INR',
+                    transaction_date=base_date + timedelta(days=random.randint(0, 30))
+                )
+                
+                db.session.add(transaction)
+                db.session.flush()
+                
+                # Predict category (returns Prediction object)
+                prediction = PredictionService.predict_category(transaction)
+                
+                cat = prediction.predicted_category  # It's a string
+                cats[cat] = cats.get(cat, 0) + 1
+                success += 1
+                print(f"  ✅ [{i:2d}] {t['raw_description'][:35]:35s} → {cat}")
+                
+            except Exception as e:
+                print(f"  ❌ [{i:2d}] Error: {e}")
+                db.session.rollback()
+                continue
         
-        transactions_created = []
-        
-        for idx, (description, amount, category_name, confidence, keywords) in enumerate(demo_transactions):
-            # Random date within the past 30 days
-            random_days = random.randint(0, 30)
-            random_hours = random.randint(8, 22)
-            random_minutes = random.randint(0, 59)
-            
-            transaction_date = start_date + timedelta(days=random_days, hours=random_hours, minutes=random_minutes)
-            
-            # Create transaction
-            transaction = Transaction(
-                user_id="1",
-                raw_description=description,
-                cleaned_description=description.lower().replace('-', ' '),
-                amount=Decimal(str(amount)),
-                currency="INR",
-                transaction_date=transaction_date,
-                source="demo"
-            )
-            
-            db.session.add(transaction)
-            db.session.flush()  # Get the transaction ID
-            
-            # Create prediction
-            explanation = f"Highly confident this is '{category_name}' based on keywords: {keywords}."
-            if confidence < 0.85:
-                explanation = f"Likely categorized as '{category_name}' based on keywords: {keywords}."
-            
-            prediction = Prediction(
-                transaction_id=transaction.id,
-                predicted_category=category_name,
-                confidence=confidence,
-                explanation=explanation,
-                model_version="1.0.0"
-            )
-            
-            db.session.add(prediction)
-            transactions_created.append((transaction.id, description, category_name))
-        
-        # Commit all transactions and predictions
         db.session.commit()
         
-        print(f"\n✅ Successfully created {len(transactions_created)} transactions with predictions")
-        
-        # Print summary
-        print("\n📊 Category Distribution:")
-        category_counts = {}
-        for _, _, cat in transactions_created:
-            category_counts[cat] = category_counts.get(cat, 0) + 1
-        
-        for cat, count in sorted(category_counts.items(), key=lambda x: x[1], reverse=True):
-            print(f"  {cat}: {count} transactions")
-        
-        # Calculate total amount
-        total_amount = sum(amount for _, amount, _, _, _ in demo_transactions)
-        print(f"\n💰 Total Demo Amount: ₹{total_amount:,.2f}")
-        
-        return len(transactions_created)
-
+        print("\n" + "=" * 80)
+        print(f"✅ Loaded {success}/{len(DEMO_TRANSACTIONS)} transactions")
+        print("=" * 80)
+        print("\n📈 Categories:")
+        for c, n in sorted(cats.items(), key=lambda x: x[1], reverse=True):
+            print(f"  • {c:15s}: {n:2d} ({n/success*100:5.1f}%)")
+        print("\n" + "=" * 80)
 
 if __name__ == "__main__":
-    print("🚀 Starting demo data load...\n")
-    
-    # Ask for confirmation
-    response = input("This will clear existing data and load demo data. Continue? (yes/no): ")
-    
-    if response.lower() in ['yes', 'y']:
-        clear_existing_data()
-        count = load_demo_data()
-        print(f"\n🎉 Demo data load complete! Created {count} transactions.")
-        print("\n🔄 Please refresh your frontend to see the new data.")
-    else:
-        print("❌ Operation cancelled.")
+    load_demo_data()
