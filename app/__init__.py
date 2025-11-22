@@ -129,7 +129,7 @@ def main():
     import os
     # Disable debug mode and reloader when running in background
     debug_mode = os.environ.get('FLASK_DEBUG', 'false').lower() == 'true'
-    port = int(os.environ.get('FLASK_PORT', 5001))
+    port = int(os.environ.get('FLASK_PORT', 5003))
     app.run(
         host='0.0.0.0',
         port=port,

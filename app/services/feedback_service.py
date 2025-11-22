@@ -12,13 +12,13 @@ class FeedbackService:
     """Service for user feedback management"""
     
     @staticmethod
-    def submit_feedback(transaction_id, corrected_category_id, user_id, note=None):
+    def submit_feedback(transaction_id, corrected_category, user_id, note=None):
         """
         Submit user feedback for a transaction prediction
         
         Args:
             transaction_id (int): Transaction ID
-            corrected_category_id (int): Correct category ID
+            corrected_category (str): Correct category name
             user_id (str): User identifier
             note (str): Optional feedback note
             
@@ -34,23 +34,45 @@ class FeedbackService:
         if not transaction:
             raise ValueError(f"Transaction {transaction_id} not found")
         
-        # Validate category exists
-        category = Category.query.get(corrected_category_id)
+        # Look up category by name to validate it exists
+        category = Category.query.filter_by(name=corrected_category).first()
         if not category:
-            raise ValueError(f"Category {corrected_category_id} not found")
+            raise ValueError(f"Category '{corrected_category}' not found")
+        
+        # Get the original predicted category
+        from app.models import Prediction
+        prediction = Prediction.query.filter_by(transaction_id=transaction_id).first()
+        original_category = prediction.predicted_category if prediction else None
         
         try:
             # Create feedback record
             feedback = Feedback(
                 transaction_id=transaction_id,
-                corrected_category_id=corrected_category_id,
                 user_id=user_id,
+                original_category=original_category,
+                corrected_category=corrected_category,
                 note=note,
                 applied=False  # Not applied to model yet
             )
             
             db.session.add(feedback)
             db.session.commit()
+            
+            print(f"✅ Feedback saved: Transaction {transaction_id} -> Category {corrected_category}")
+            
+            # Check if we have enough unapplied feedback to trigger retraining
+            unapplied_count = Feedback.query.filter_by(applied=False).count()
+            print(f"📊 Unapplied feedback count: {unapplied_count}")
+            
+            # Trigger retraining if we have 10 or more unapplied feedback items
+            if unapplied_count >= 10:
+                print(f"🔄 Triggering automatic model retraining with {unapplied_count} feedback items...")
+                try:
+                    from app.services.retrain_service import RetrainService
+                    RetrainService.retrain_model(include_feedback=True, min_feedback_count=10)
+                    print("✅ Model retraining completed successfully")
+                except Exception as retrain_error:
+                    print(f"⚠️ Retraining failed (non-blocking): {retrain_error}")
             
             return feedback
             

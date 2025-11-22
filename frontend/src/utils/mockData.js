@@ -1,0 +1,422 @@
+export const mockTransactions = [
+  {
+    id: 1,
+    user_id: 'user_001',
+    raw_description: 'SWIGGY INSTAMART BANGALORE',
+    cleaned_description: 'swiggy instamart bangalore',
+    amount: 1245.50,
+    currency: 'INR',
+    merchant_id: null,
+    transaction_date: '2025-11-20T14:30:00',
+    source: 'upload',
+    created_at: '2025-11-20T14:30:00',
+    prediction: {
+      id: 1,
+      transaction_id: 1,
+      predicted_category: 'Groceries',
+      confidence: 0.92,
+      explanation: 'Highly confident this is Groceries based on keywords: swiggy, instamart.',
+      model_version: '1.0.0',
+      predicted_at: '2025-11-20T14:30:05'
+    }
+  },
+  {
+    id: 2,
+    user_id: 'user_001',
+    raw_description: 'NETFLIX.COM SUBSCRIPTION',
+    cleaned_description: 'netflix subscription',
+    amount: 799.00,
+    currency: 'INR',
+    merchant_id: null,
+    transaction_date: '2025-11-19T10:15:00',
+    source: 'upload',
+    created_at: '2025-11-19T10:15:00',
+    prediction: {
+      id: 2,
+      transaction_id: 2,
+      predicted_category: 'Entertainment',
+      confidence: 0.98,
+      explanation: 'Highly confident this is Entertainment based on keywords: netflix, subscription.',
+      model_version: '1.0.0',
+      predicted_at: '2025-11-19T10:15:05'
+    }
+  },
+  {
+    id: 3,
+    user_id: 'user_001',
+    raw_description: 'INDIAN OIL PETROL PUMP',
+    cleaned_description: 'indian oil petrol pump',
+    amount: 2500.00,
+    currency: 'INR',
+    merchant_id: null,
+    transaction_date: '2025-11-18T08:45:00',
+    source: 'upload',
+    created_at: '2025-11-18T08:45:00',
+    prediction: {
+      id: 3,
+      transaction_id: 3,
+      predicted_category: 'Fuel',
+      confidence: 0.99,
+      explanation: 'Highly confident this is Fuel based on keywords: oil, petrol, pump.',
+      model_version: '1.0.0',
+      predicted_at: '2025-11-18T08:45:05'
+    }
+  },
+  {
+    id: 4,
+    user_id: 'user_001',
+    raw_description: 'ZOMATO FOOD ORDER',
+    cleaned_description: 'zomato food order',
+    amount: 685.00,
+    currency: 'INR',
+    merchant_id: null,
+    transaction_date: '2025-11-17T20:30:00',
+    source: 'upload',
+    created_at: '2025-11-17T20:30:00',
+    prediction: {
+      id: 4,
+      transaction_id: 4,
+      predicted_category: 'Dining',
+      confidence: 0.95,
+      explanation: 'Highly confident this is Dining based on keywords: zomato, food.',
+      model_version: '1.0.0',
+      predicted_at: '2025-11-17T20:30:05'
+    }
+  },
+  {
+    id: 5,
+    user_id: 'user_001',
+    raw_description: 'APOLLO PHARMACY MEDICINES',
+    cleaned_description: 'apollo pharmacy medicines',
+    amount: 1850.00,
+    currency: 'INR',
+    merchant_id: null,
+    transaction_date: '2025-11-16T15:20:00',
+    source: 'upload',
+    created_at: '2025-11-16T15:20:00',
+    prediction: {
+      id: 5,
+      transaction_id: 5,
+      predicted_category: 'Healthcare',
+      confidence: 0.97,
+      explanation: 'Highly confident this is Healthcare based on keywords: pharmacy, medicines.',
+      model_version: '1.0.0',
+      predicted_at: '2025-11-16T15:20:05'
+    }
+  },
+  {
+    id: 6,
+    user_id: 'user_001',
+    raw_description: 'AMAZON.IN SHOPPING',
+    cleaned_description: 'amazon shopping',
+    amount: 3499.00,
+    currency: 'INR',
+    merchant_id: null,
+    transaction_date: '2025-11-15T11:00:00',
+    source: 'upload',
+    created_at: '2025-11-15T11:00:00',
+    prediction: {
+      id: 6,
+      transaction_id: 6,
+      predicted_category: 'Shopping',
+      confidence: 0.89,
+      explanation: 'Likely categorized as Shopping based on keywords: amazon.',
+      model_version: '1.0.0',
+      predicted_at: '2025-11-15T11:00:05'
+    }
+  },
+  {
+    id: 7,
+    user_id: 'user_001',
+    raw_description: 'MAKEMYTRIP FLIGHT BOOKING',
+    cleaned_description: 'makemytrip flight booking',
+    amount: 8750.00,
+    currency: 'INR',
+    merchant_id: null,
+    transaction_date: '2025-11-14T09:30:00',
+    source: 'upload',
+    created_at: '2025-11-14T09:30:00',
+    prediction: {
+      id: 7,
+      transaction_id: 7,
+      predicted_category: 'Travel',
+      confidence: 0.96,
+      explanation: 'Highly confident this is Travel based on keywords: makemytrip, flight, booking.',
+      model_version: '1.0.0',
+      predicted_at: '2025-11-14T09:30:05'
+    }
+  },
+  {
+    id: 8,
+    user_id: 'user_001',
+    raw_description: 'ELECTRICITY BILL PAYMENT',
+    cleaned_description: 'electricity bill payment',
+    amount: 2340.00,
+    currency: 'INR',
+    merchant_id: null,
+    transaction_date: '2025-11-13T16:45:00',
+    source: 'upload',
+    created_at: '2025-11-13T16:45:00',
+    prediction: {
+      id: 8,
+      transaction_id: 8,
+      predicted_category: 'Utilities',
+      confidence: 0.99,
+      explanation: 'Highly confident this is Utilities based on keywords: electricity, bill.',
+      model_version: '1.0.0',
+      predicted_at: '2025-11-13T16:45:05'
+    }
+  },
+  {
+    id: 9,
+    user_id: 'user_001',
+    raw_description: 'STARBUCKS COFFEE',
+    cleaned_description: 'starbucks coffee',
+    amount: 450.00,
+    currency: 'INR',
+    merchant_id: null,
+    transaction_date: '2025-11-12T10:00:00',
+    source: 'upload',
+    created_at: '2025-11-12T10:00:00',
+    prediction: {
+      id: 9,
+      transaction_id: 9,
+      predicted_category: 'Dining',
+      confidence: 0.93,
+      explanation: 'Highly confident this is Dining based on keywords: starbucks, coffee.',
+      model_version: '1.0.0',
+      predicted_at: '2025-11-12T10:00:05'
+    }
+  },
+  {
+    id: 10,
+    user_id: 'user_001',
+    raw_description: 'BIGBASKET GROCERY DELIVERY',
+    cleaned_description: 'bigbasket grocery delivery',
+    amount: 3250.00,
+    currency: 'INR',
+    merchant_id: null,
+    transaction_date: '2025-11-11T18:20:00',
+    source: 'upload',
+    created_at: '2025-11-11T18:20:00',
+    prediction: {
+      id: 10,
+      transaction_id: 10,
+      predicted_category: 'Groceries',
+      confidence: 0.94,
+      explanation: 'Highly confident this is Groceries based on keywords: bigbasket, grocery.',
+      model_version: '1.0.0',
+      predicted_at: '2025-11-11T18:20:05'
+    }
+  },
+  {
+    id: 11,
+    user_id: 'user_001',
+    raw_description: 'UBER RIDE',
+    cleaned_description: 'uber ride',
+    amount: 245.00,
+    currency: 'INR',
+    merchant_id: null,
+    transaction_date: '2025-11-10T22:15:00',
+    source: 'upload',
+    created_at: '2025-11-10T22:15:00',
+    prediction: {
+      id: 11,
+      transaction_id: 11,
+      predicted_category: 'Travel',
+      confidence: 0.91,
+      explanation: 'Likely categorized as Travel based on keywords: uber, ride.',
+      model_version: '1.0.0',
+      predicted_at: '2025-11-10T22:15:05'
+    }
+  },
+  {
+    id: 12,
+    user_id: 'user_001',
+    raw_description: 'FLIPKART ONLINE SHOPPING',
+    cleaned_description: 'flipkart online shopping',
+    amount: 2899.00,
+    currency: 'INR',
+    merchant_id: null,
+    transaction_date: '2025-11-09T14:30:00',
+    source: 'upload',
+    created_at: '2025-11-09T14:30:00',
+    prediction: {
+      id: 12,
+      transaction_id: 12,
+      predicted_category: 'Shopping',
+      confidence: 0.88,
+      explanation: 'Likely categorized as Shopping based on keywords: flipkart, shopping.',
+      model_version: '1.0.0',
+      predicted_at: '2025-11-09T14:30:05'
+    }
+  },
+  {
+    id: 13,
+    user_id: 'user_001',
+    raw_description: 'GYM MEMBERSHIP RENEWAL',
+    cleaned_description: 'gym membership renewal',
+    amount: 5000.00,
+    currency: 'INR',
+    merchant_id: null,
+    transaction_date: '2025-11-08T09:00:00',
+    source: 'upload',
+    created_at: '2025-11-08T09:00:00',
+    prediction: {
+      id: 13,
+      transaction_id: 13,
+      predicted_category: 'Healthcare',
+      confidence: 0.85,
+      explanation: 'Likely categorized as Healthcare based on keywords: gym, membership.',
+      model_version: '1.0.0',
+      predicted_at: '2025-11-08T09:00:05'
+    }
+  },
+  {
+    id: 14,
+    user_id: 'user_001',
+    raw_description: 'DOMINOS PIZZA DELIVERY',
+    cleaned_description: 'dominos pizza delivery',
+    amount: 899.00,
+    currency: 'INR',
+    merchant_id: null,
+    transaction_date: '2025-11-07T19:45:00',
+    source: 'upload',
+    created_at: '2025-11-07T19:45:00',
+    prediction: {
+      id: 14,
+      transaction_id: 14,
+      predicted_category: 'Dining',
+      confidence: 0.96,
+      explanation: 'Highly confident this is Dining based on keywords: dominos, pizza.',
+      model_version: '1.0.0',
+      predicted_at: '2025-11-07T19:45:05'
+    }
+  },
+  {
+    id: 15,
+    user_id: 'user_001',
+    raw_description: 'RELIANCE DIGITAL ELECTRONICS',
+    cleaned_description: 'reliance digital electronics',
+    amount: 12999.00,
+    currency: 'INR',
+    merchant_id: null,
+    transaction_date: '2025-11-06T12:00:00',
+    source: 'upload',
+    created_at: '2025-11-06T12:00:00',
+    prediction: {
+      id: 15,
+      transaction_id: 15,
+      predicted_category: 'Shopping',
+      confidence: 0.90,
+      explanation: 'Likely categorized as Shopping based on keywords: digital, electronics.',
+      model_version: '1.0.0',
+      predicted_at: '2025-11-06T12:00:05'
+    }
+  },
+  {
+    id: 16,
+    user_id: 'user_001',
+    raw_description: 'SPOTIFY PREMIUM SUBSCRIPTION',
+    cleaned_description: 'spotify premium subscription',
+    amount: 119.00,
+    currency: 'INR',
+    merchant_id: null,
+    transaction_date: '2025-11-05T08:00:00',
+    source: 'upload',
+    created_at: '2025-11-05T08:00:00',
+    prediction: {
+      id: 16,
+      transaction_id: 16,
+      predicted_category: 'Entertainment',
+      confidence: 0.97,
+      explanation: 'Highly confident this is Entertainment based on keywords: spotify, subscription.',
+      model_version: '1.0.0',
+      predicted_at: '2025-11-05T08:00:05'
+    }
+  },
+  {
+    id: 17,
+    user_id: 'user_001',
+    raw_description: 'WATER BILL PAYMENT',
+    cleaned_description: 'water bill payment',
+    amount: 580.00,
+    currency: 'INR',
+    merchant_id: null,
+    transaction_date: '2025-11-04T17:30:00',
+    source: 'upload',
+    created_at: '2025-11-04T17:30:00',
+    prediction: {
+      id: 17,
+      transaction_id: 17,
+      predicted_category: 'Utilities',
+      confidence: 0.98,
+      explanation: 'Highly confident this is Utilities based on keywords: water, bill.',
+      model_version: '1.0.0',
+      predicted_at: '2025-11-04T17:30:05'
+    }
+  },
+  {
+    id: 18,
+    user_id: 'user_001',
+    raw_description: 'BOOKMYSHOW MOVIE TICKETS',
+    cleaned_description: 'bookmyshow movie tickets',
+    amount: 1200.00,
+    currency: 'INR',
+    merchant_id: null,
+    transaction_date: '2025-11-03T15:00:00',
+    source: 'upload',
+    created_at: '2025-11-03T15:00:00',
+    prediction: {
+      id: 18,
+      transaction_id: 18,
+      predicted_category: 'Entertainment',
+      confidence: 0.95,
+      explanation: 'Highly confident this is Entertainment based on keywords: bookmyshow, movie.',
+      model_version: '1.0.0',
+      predicted_at: '2025-11-03T15:00:05'
+    }
+  },
+  {
+    id: 19,
+    user_id: 'user_001',
+    raw_description: 'MCDONALD\'S FOOD',
+    cleaned_description: 'mcdonalds food',
+    amount: 550.00,
+    currency: 'INR',
+    merchant_id: null,
+    transaction_date: '2025-11-02T13:20:00',
+    source: 'upload',
+    created_at: '2025-11-02T13:20:00',
+    prediction: {
+      id: 19,
+      transaction_id: 19,
+      predicted_category: 'Dining',
+      confidence: 0.94,
+      explanation: 'Highly confident this is Dining based on keywords: mcdonalds, food.',
+      model_version: '1.0.0',
+      predicted_at: '2025-11-02T13:20:05'
+    }
+  },
+  {
+    id: 20,
+    user_id: 'user_001',
+    raw_description: 'OLA CAB SERVICE',
+    cleaned_description: 'ola cab service',
+    amount: 320.00,
+    currency: 'INR',
+    merchant_id: null,
+    transaction_date: '2025-11-01T07:45:00',
+    source: 'upload',
+    created_at: '2025-11-01T07:45:00',
+    prediction: {
+      id: 20,
+      transaction_id: 20,
+      predicted_category: 'Travel',
+      confidence: 0.92,
+      explanation: 'Highly confident this is Travel based on keywords: ola, cab.',
+      model_version: '1.0.0',
+      predicted_at: '2025-11-01T07:45:05'
+    }
+  }
+];

@@ -20,9 +20,9 @@ def submit_feedback():
     Request Body:
     {
         "transaction_id": 123,
-        "corrected_category_id": 5,
+        "corrected_category": "Dining",
         "user_id": "user123",
-        "note": "This should be Food & Dining, not Entertainment"  # Optional
+        "note": "This should be Dining, not Entertainment"  # Optional
     }
     
     Response:
@@ -42,7 +42,7 @@ def submit_feedback():
             return validation_error_response({"error": "Request body is required"})
         
         # Validate required fields
-        required_fields = ['transaction_id', 'corrected_category_id', 'user_id']
+        required_fields = ['transaction_id', 'corrected_category', 'user_id']
         missing_fields = [field for field in required_fields if field not in data]
         
         if missing_fields:
@@ -52,7 +52,7 @@ def submit_feedback():
             })
         
         transaction_id = data.get('transaction_id')
-        corrected_category_id = data.get('corrected_category_id')
+        corrected_category = data.get('corrected_category', '').strip()
         user_id = data.get('user_id', '').strip()
         note = data.get('note', '').strip() or None
         
@@ -60,8 +60,8 @@ def submit_feedback():
         if not isinstance(transaction_id, int):
             return validation_error_response({"transaction_id": "Must be an integer"})
         
-        if not isinstance(corrected_category_id, int):
-            return validation_error_response({"corrected_category_id": "Must be an integer"})
+        if not corrected_category:
+            return validation_error_response({"corrected_category": "Category name cannot be empty"})
         
         if not user_id:
             return validation_error_response({"user_id": "User ID cannot be empty"})
@@ -69,7 +69,7 @@ def submit_feedback():
         # Submit feedback
         feedback = FeedbackService.submit_feedback(
             transaction_id=transaction_id,
-            corrected_category_id=corrected_category_id,
+            corrected_category=corrected_category,
             user_id=user_id,
             note=note
         )
