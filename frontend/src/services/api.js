@@ -57,4 +57,14 @@ export const retrainModel = async () => {
   return response.data;
 };
 
+export const getTransactions = async (params = {}) => {
+  const response = await api.get('/transactions', { params });
+  return response.data;
+};
+
+export const getTransaction = async (transactionId) => {
+  const response = await api.get(`/transactions/${transactionId}`);
+  return response.data;
+};
+
 export default api;

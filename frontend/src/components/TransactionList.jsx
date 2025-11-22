@@ -3,11 +3,12 @@ import { motion } from 'framer-motion';
 import { Edit, AlertCircle, TrendingUp, Calendar, Tag } from 'lucide-react';
 import { formatCurrency, formatDate } from '../utils/helpers';
 
-export default function TransactionList({ transactions, onFeedbackClick, onRefresh }) {
+export default function TransactionList({ transactions, onFeedbackClick, onRefresh, loading }) {
   const [sortBy, setSortBy] = useState('date');
   const [filterCategory, setFilterCategory] = useState('all');
   
   const getMerchantName = (description) => {
+    if (!description) return 'Unknown';
     const parts = description.toUpperCase().split(/[-\s]+/);
     return parts.find(p => p.length > 3 && !['UPI', 'PAYTM', 'GPAY', 'PHONEPE'].includes(p)) || 'Unknown';
   };
@@ -30,6 +31,15 @@ export default function TransactionList({ transactions, onFeedbackClick, onRefre
       }
       return 0;
     });
+
+  if (loading) {
+    return (
+      <div className="glass rounded-xl p-8 text-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+        <p className="text-lg text-slate-700 font-semibold">Loading transactions...</p>
+      </div>
+    );
+  }
 
   if (transactions.length === 0) {
     return (

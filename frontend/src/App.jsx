@@ -5,12 +5,12 @@ import TransactionList from './components/TransactionList';
 import Dashboard from './components/Dashboard';
 import FeedbackModal from './components/FeedbackModal';
 import AddTransactionModal from './components/AddTransactionModal';
-import { healthCheck } from './services/api';
-import { mockTransactions } from './utils/mockData';
+import { healthCheck, getTransactions } from './services/api';
 
 function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
-  const [transactions, setTransactions] = useState(mockTransactions);
+  const [transactions, setTransactions] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [selectedTransaction, setSelectedTransaction] = useState(null);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
@@ -28,8 +28,23 @@ function App() {
     }
   };
 
+  const fetchTransactions = async () => {
+    try {
+      setLoading(true);
+      const response = await getTransactions({ user_id: '1', limit: 100 });
+      if (response.success) {
+        setTransactions(response.data.transactions);
+      }
+    } catch (error) {
+      console.error('Failed to fetch transactions:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     checkBackend();
+    fetchTransactions();
   }, []);
 
     const handleAddTransaction = (newTransaction) => {
@@ -51,9 +66,13 @@ function App() {
     setShowFeedbackModal(false);
     setShowSuccessMessage(true);
     setTimeout(() => setShowSuccessMessage(false), 5000);
+    // Refresh transactions to get updated data
+    fetchTransactions();
   };
 
-  const tabs = [
+  const handleRefresh = () => {
+    fetchTransactions();
+  };  const tabs = [
     { id: 'transactions', label: 'Transactions', icon: <List size={20} /> },
     { id: 'dashboard', label: 'Dashboard', icon: <BarChart3 size={20} /> },
   ];
@@ -159,7 +178,8 @@ function App() {
             <TransactionList
               transactions={transactions}
               onFeedbackClick={handleFeedbackClick}
-              onRefresh={() => {}}
+              onRefresh={handleRefresh}
+              loading={loading}
             />
           ) : (
             <Dashboard transactions={transactions} />
