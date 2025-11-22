@@ -1,24 +1,16 @@
 #!/usr/bin/env python3
-"""
-DhanMitra Backend - Quick Start Script
-Automated setup and launch for development
-"""
 
 import os
 import sys
 import subprocess
 from pathlib import Path
 
-
 def print_header(text):
-    """Print formatted header"""
     print("\n" + "=" * 60)
     print(f"  {text}")
     print("=" * 60 + "\n")
 
-
 def check_python_version():
-    """Check if Python version is 3.8+"""
     print("🐍 Checking Python version...")
     version = sys.version_info
     if version.major < 3 or (version.major == 3 and version.minor < 8):
@@ -27,9 +19,7 @@ def check_python_version():
     print(f"✅ Python {version.major}.{version.minor}.{version.micro}")
     return True
 
-
 def check_mysql():
-    """Check if MySQL is installed and running"""
     print("\n🗄️  Checking MySQL...")
     try:
         result = subprocess.run(
@@ -47,9 +37,7 @@ def check_mysql():
         print("❌ MySQL not found. Please install MySQL 8.0+")
         return False
 
-
 def check_dependencies():
-    """Check if required Python packages are installed"""
     print("\n📦 Checking dependencies...")
     required = [
         'flask',
@@ -75,9 +63,7 @@ def check_dependencies():
     
     return True
 
-
 def check_env_file():
-    """Check if .env file exists"""
     print("\n⚙️  Checking configuration...")
     env_path = Path('.env')
     
@@ -99,9 +85,7 @@ def check_env_file():
     print("✅ .env file exists")
     return True
 
-
 def check_database():
-    """Check if database exists"""
     print("\n🔍 Checking database...")
     
     from dotenv import load_dotenv
@@ -144,9 +128,7 @@ def check_database():
         print("  2. Credentials in .env are correct")
         return False
 
-
 def initialize_database():
-    """Initialize database with manage.py"""
     print("\n🔧 Initializing database...")
     
     try:
@@ -168,9 +150,7 @@ def initialize_database():
         print(f"❌ Error initializing database: {e}")
         return False
 
-
 def start_server():
-    """Start Flask development server"""
     print_header("Starting Flask Server")
     
     print("🚀 Starting server on http://localhost:5000")
@@ -181,25 +161,19 @@ def start_server():
     except KeyboardInterrupt:
         print("\n\n✅ Server stopped")
 
-
 def main():
-    """Main setup flow"""
     print_header("DhanMitra Backend - Quick Start")
     
-    # Check Python version
     if not check_python_version():
         sys.exit(1)
     
-    # Check MySQL
     mysql_ok = check_mysql()
     
-    # Check dependencies
     if not check_dependencies():
         print("\n⚠️  Please install dependencies first:")
         print("   pip install -r requirements.txt")
         sys.exit(1)
     
-    # Check .env
     env_ok = check_env_file()
     
     if not env_ok:
@@ -210,7 +184,6 @@ def main():
         print("\n⚠️  Please install and start MySQL before continuing")
         sys.exit(1)
     
-    # Check database
     db_exists = check_database()
     
     if not db_exists:
@@ -227,7 +200,6 @@ def main():
     
     print_header("All checks passed! ✅")
     
-    # Start server
     print("❓ Start the development server? (y/n): ", end='')
     response = input().strip().lower()
     
@@ -236,7 +208,6 @@ def main():
     else:
         print("\n✅ Setup complete! Start server when ready:")
         print("   python -m app")
-
 
 if __name__ == '__main__':
     main()

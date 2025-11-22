@@ -1,47 +1,19 @@
-"""
-Feedback Routes
-Handles user feedback and corrections
-"""
 
 from flask import Blueprint, request, jsonify
 
 from app.services import FeedbackService
 from app.utils import success_response, error_response, validation_error_response, not_found_response
 
-
 feedback_bp = Blueprint('feedback', __name__, url_prefix='/api')
-
 
 @feedback_bp.route('/feedback', methods=['POST'])
 def submit_feedback():
-    """
-    Submit user feedback for a transaction prediction
-    
-    Request Body:
-    {
-        "transaction_id": 123,
-        "corrected_category": "Dining",
-        "user_id": "user123",
-        "note": "This should be Dining, not Entertainment"  # Optional
-    }
-    
-    Response:
-    {
-        "success": true,
-        "message": "Feedback submitted successfully",
-        "data": {
-            "feedback_id": 456,
-            "feedback": {...}
-        }
-    }
-    """
     try:
         data = request.get_json()
         
         if not data:
             return validation_error_response({"error": "Request body is required"})
         
-        # Validate required fields
         required_fields = ['transaction_id', 'corrected_category', 'user_id']
         missing_fields = [field for field in required_fields if field not in data]
         
@@ -56,7 +28,6 @@ def submit_feedback():
         user_id = data.get('user_id', '').strip()
         note = data.get('note', '').strip() or None
         
-        # Validate types
         if not isinstance(transaction_id, int):
             return validation_error_response({"transaction_id": "Must be an integer"})
         
@@ -66,7 +37,6 @@ def submit_feedback():
         if not user_id:
             return validation_error_response({"user_id": "User ID cannot be empty"})
         
-        # Submit feedback
         feedback = FeedbackService.submit_feedback(
             transaction_id=transaction_id,
             corrected_category=corrected_category,
@@ -91,20 +61,8 @@ def submit_feedback():
             errors={"error": str(e)}
         )
 
-
 @feedback_bp.route('/feedback/<int:feedback_id>', methods=['GET'])
 def get_feedback(feedback_id):
-    """
-    Get feedback by ID
-    
-    Response:
-    {
-        "success": true,
-        "data": {
-            "feedback": {...}
-        }
-    }
-    """
     try:
         feedback = FeedbackService.get_feedback_by_id(feedback_id)
         
@@ -122,22 +80,8 @@ def get_feedback(feedback_id):
             errors={"error": str(e)}
         )
 
-
 @feedback_bp.route('/feedback/transaction/<int:transaction_id>', methods=['GET'])
 def get_transaction_feedback(transaction_id):
-    """
-    Get all feedback for a specific transaction
-    
-    Response:
-    {
-        "success": true,
-        "data": {
-            "transaction_id": 123,
-            "feedback_count": 2,
-            "feedback": [...]
-        }
-    }
-    """
     try:
         feedback_list = FeedbackService.get_feedback_for_transaction(transaction_id)
         
@@ -156,24 +100,8 @@ def get_transaction_feedback(transaction_id):
             errors={"error": str(e)}
         )
 
-
 @feedback_bp.route('/feedback/unapplied', methods=['GET'])
 def get_unapplied_feedback():
-    """
-    Get feedback that hasn't been applied to model training
-    
-    Query Parameters:
-    - limit: Maximum number of records (optional)
-    
-    Response:
-    {
-        "success": true,
-        "data": {
-            "unapplied_count": 15,
-            "feedback": [...]
-        }
-    }
-    """
     try:
         limit = request.args.get('limit', type=int)
         
@@ -193,28 +121,8 @@ def get_unapplied_feedback():
             errors={"error": str(e)}
         )
 
-
 @feedback_bp.route('/feedback/user/<user_id>', methods=['GET'])
 def get_user_feedback(user_id):
-    """
-    Get feedback submitted by a specific user
-    
-    Query Parameters:
-    - limit: Maximum number of records (default: 50)
-    - offset: Offset for pagination (default: 0)
-    
-    Response:
-    {
-        "success": true,
-        "data": {
-            "user_id": "user123",
-            "total": 100,
-            "limit": 50,
-            "offset": 0,
-            "feedback": [...]
-        }
-    }
-    """
     try:
         limit = request.args.get('limit', default=50, type=int)
         offset = request.args.get('offset', default=0, type=int)
@@ -238,23 +146,8 @@ def get_user_feedback(user_id):
             errors={"error": str(e)}
         )
 
-
 @feedback_bp.route('/feedback/stats', methods=['GET'])
 def get_feedback_stats():
-    """
-    Get statistics about feedback
-    
-    Response:
-    {
-        "success": true,
-        "data": {
-            "total_feedback": 150,
-            "applied": 120,
-            "unapplied": 30,
-            "most_corrected_categories": [...]
-        }
-    }
-    """
     try:
         stats = FeedbackService.get_feedback_stats()
         

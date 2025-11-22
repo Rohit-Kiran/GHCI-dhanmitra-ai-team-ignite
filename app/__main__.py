@@ -1,6 +1,3 @@
-"""
-Flask App Entry Point
-"""
 
 from app import main
 

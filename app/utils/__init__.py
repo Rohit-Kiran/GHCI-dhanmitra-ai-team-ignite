@@ -1,6 +1,3 @@
-"""
-Utility functions package
-"""
 
 from app.utils.text_cleaner import clean_transaction_text, normalize_merchant_name, extract_merchant_from_description
 from app.utils.response_format import (

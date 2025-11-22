@@ -1,34 +1,23 @@
-"""
-Database Management Script
-Initialize and manage database
-"""
 
 import sys
 from pathlib import Path
 
-# Add parent directory to path
 sys.path.insert(0, str(Path(__file__).parent))
 
 from app import app, db
 from app.models import Category
 import json
 
-
 def init_database():
-    """Initialize database tables"""
     print("🔧 Initializing database...")
     
     with app.app_context():
-        # Create all tables
         db.create_all()
         print("✅ Database tables created")
 
-
 def seed_categories():
-    """Seed default categories"""
     print("🌱 Seeding categories...")
     
-    # Default categories from the DhanMitra project
     default_categories = [
         {'name': 'Food & Dining', 'description': 'Restaurants, cafes, food delivery'},
         {'name': 'Transportation', 'description': 'Fuel, public transport, ride-sharing'},
@@ -46,14 +35,12 @@ def seed_categories():
     ]
     
     with app.app_context():
-        # Check if categories already exist
         existing_count = Category.query.count()
         
         if existing_count > 0:
             print(f"⚠️  Categories already exist ({existing_count} found). Skipping seed.")
             return
         
-        # Add categories
         for cat_data in default_categories:
             category = Category(
                 name=cat_data['name'],
@@ -64,9 +51,7 @@ def seed_categories():
         db.session.commit()
         print(f"✅ Seeded {len(default_categories)} categories")
 
-
 def reset_database():
-    """Reset database (drop all tables and recreate)"""
     print("⚠️  RESETTING DATABASE - This will delete all data!")
     
     response = input("Are you sure? Type 'yes' to confirm: ")
@@ -76,20 +61,15 @@ def reset_database():
         return
     
     with app.app_context():
-        # Drop all tables
         db.drop_all()
         print("🗑️  Dropped all tables")
         
-        # Recreate tables
         db.create_all()
         print("✅ Recreated all tables")
         
-        # Seed categories
         seed_categories()
 
-
 def show_stats():
-    """Show database statistics"""
     print("📊 Database Statistics:")
     
     with app.app_context():
@@ -107,9 +87,7 @@ def show_stats():
         for name, count in stats.items():
             print(f"  {name}: {count}")
 
-
 def main():
-    """Main CLI interface"""
     print("=" * 50)
     print("DhanMitra Database Management")
     print("=" * 50)
@@ -140,7 +118,6 @@ def main():
     else:
         print(f"❌ Unknown command: {command}")
         sys.exit(1)
-
 
 if __name__ == '__main__':
     main()

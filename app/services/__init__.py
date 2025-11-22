@@ -1,6 +1,3 @@
-"""
-Services Package Initialization
-"""
 
 from app.services.transaction_service import TransactionService
 from app.services.prediction_service import PredictionService

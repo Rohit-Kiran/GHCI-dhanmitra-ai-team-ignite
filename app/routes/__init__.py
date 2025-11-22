@@ -1,6 +1,3 @@
-"""
-Routes Package Initialization
-"""
 
 from app.routes.predict_routes import predict_bp
 from app.routes.feedback_routes import feedback_bp

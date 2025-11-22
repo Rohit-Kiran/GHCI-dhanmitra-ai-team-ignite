@@ -1,7 +1,3 @@
-"""
-Insights Service
-Provides analytics and insights on transaction data
-"""
 
 from datetime import datetime, timedelta
 from sqlalchemy import func, desc
@@ -10,23 +6,10 @@ from decimal import Decimal
 from app.db import db
 from app.models import Transaction, Category, Prediction, Feedback
 
-
 class InsightsService:
-    """Service for transaction analytics and insights"""
     
     @staticmethod
     def get_user_spending_summary(user_id, start_date=None, end_date=None):
-        """
-        Get spending summary for a user
-        
-        Args:
-            user_id (str): User identifier
-            start_date (datetime): Start date for analysis
-            end_date (datetime): End date for analysis
-            
-        Returns:
-            dict: Spending summary
-        """
         query = Transaction.query.filter_by(user_id=user_id)
         
         if start_date:
@@ -54,18 +37,6 @@ class InsightsService:
     
     @staticmethod
     def get_category_breakdown(user_id, start_date=None, end_date=None):
-        """
-        Get spending breakdown by category
-        
-        Args:
-            user_id (str): User identifier
-            start_date (datetime): Start date for analysis
-            end_date (datetime): End date for analysis
-            
-        Returns:
-            dict: Category breakdown
-        """
-        # Build query
         query = db.session.query(
             Category.name,
             Category.id,
@@ -88,7 +59,6 @@ class InsightsService:
             .order_by(desc('total_amount'))\
             .all()
         
-        # Calculate total for percentages
         total_spent = sum(r.total_amount for r in results)
         
         categories = []
@@ -111,27 +81,15 @@ class InsightsService:
     
     @staticmethod
     def get_monthly_trends(user_id, months=6):
-        """
-        Get monthly spending trends
-        
-        Args:
-            user_id (str): User identifier
-            months (int): Number of months to analyze
-            
-        Returns:
-            dict: Monthly trends
-        """
         end_date = datetime.utcnow()
         start_date = end_date - timedelta(days=months * 30)
         
-        # Query transactions
         transactions = Transaction.query.filter(
             Transaction.user_id == user_id,
             Transaction.transaction_date >= start_date,
             Transaction.transaction_date <= end_date
         ).all()
         
-        # Group by month
         monthly_data = {}
         
         for transaction in transactions:
@@ -146,7 +104,6 @@ class InsightsService:
             monthly_data[month_key]['total_spent'] += transaction.amount
             monthly_data[month_key]['transaction_count'] += 1
         
-        # Sort by month
         sorted_months = sorted(monthly_data.keys())
         
         trends = []
@@ -167,18 +124,6 @@ class InsightsService:
     
     @staticmethod
     def get_top_merchants(user_id, limit=10, start_date=None, end_date=None):
-        """
-        Get top merchants by spending
-        
-        Args:
-            user_id (str): User identifier
-            limit (int): Number of merchants to return
-            start_date (datetime): Start date for analysis
-            end_date (datetime): End date for analysis
-            
-        Returns:
-            dict: Top merchants
-        """
         from app.models import Merchant
         
         query = db.session.query(
@@ -221,20 +166,11 @@ class InsightsService:
     
     @staticmethod
     def get_prediction_accuracy_stats():
-        """
-        Get statistics on prediction accuracy based on feedback
-        
-        Returns:
-            dict: Accuracy statistics
-        """
         total_predictions = Prediction.query.count()
         total_feedback = Feedback.query.count()
         
-        # Feedback indicates prediction was wrong (user corrected it)
-        # So accuracy = (predictions - feedback) / predictions
         accuracy_rate = ((total_predictions - total_feedback) / total_predictions * 100) if total_predictions > 0 else 0
         
-        # Get categories with most corrections
         most_corrected = db.session.query(
             Category.name,
             func.count(Feedback.id).label('correction_count')
@@ -260,17 +196,6 @@ class InsightsService:
     
     @staticmethod
     def get_comprehensive_insights(user_id, start_date=None, end_date=None):
-        """
-        Get comprehensive insights for a user
-        
-        Args:
-            user_id (str): User identifier
-            start_date (datetime): Start date for analysis
-            end_date (datetime): End date for analysis
-            
-        Returns:
-            dict: Comprehensive insights
-        """
         return {
             'spending_summary': InsightsService.get_user_spending_summary(user_id, start_date, end_date),
             'category_breakdown': InsightsService.get_category_breakdown(user_id, start_date, end_date),

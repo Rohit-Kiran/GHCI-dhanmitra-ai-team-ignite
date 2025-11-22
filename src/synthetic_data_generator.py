@@ -1,23 +1,15 @@
-"""
-DhanMitra AI - Synthetic Real-World Data Generator
-Generates realistic merchant transaction examples for training.
-"""
 
 import random
 import json
 from pathlib import Path
 from typing import List, Tuple
 
-
 def load_categories_config() -> dict:
-    """Load categories configuration from JSON."""
     config_path = Path(__file__).parent.parent / 'config' / 'categories.json'
     
     with open(config_path, 'r') as f:
         return json.load(f)
 
-
-# Transaction context templates
 TRANSACTION_TEMPLATES = [
     "{merchant}",
     "{merchant} payment",
@@ -33,7 +25,6 @@ TRANSACTION_TEMPLATES = [
     "paytm {merchant}",
 ]
 
-# Additional merchant variations
 MERCHANT_VARIATIONS = {
     'starbucks': ['Starbucks', 'STARBUCKS', 'Starbucks Coffee', 'Starbucks Cafe'],
     'zomato': ['Zomato', 'ZOMATO', 'Zomato Food Delivery', 'Zomato Order'],
@@ -49,13 +40,10 @@ MERCHANT_VARIATIONS = {
     'airtel': ['Airtel', 'AIRTEL', 'Bharti Airtel'],
 }
 
-
 def generate_merchant_variations(keyword: str) -> List[str]:
-    """Generate variations of a merchant keyword."""
     if keyword.lower() in MERCHANT_VARIATIONS:
         return MERCHANT_VARIATIONS[keyword.lower()]
     
-    # Generate basic variations
     return [
         keyword,
         keyword.upper(),
@@ -63,26 +51,14 @@ def generate_merchant_variations(keyword: str) -> List[str]:
         keyword.lower(),
     ]
 
-
 def generate_synthetic_examples(num_samples: int = 5000, 
                                 augmentation_factor: int = 2) -> Tuple[List[str], List[str]]:
-    """
-    Generate synthetic real-world merchant transaction examples.
-    
-    Args:
-        num_samples: Base number of samples to generate
-        augmentation_factor: Number of variations per merchant
-        
-    Returns:
-        Tuple of (texts, labels)
-    """
     config = load_categories_config()
     categories = config.get('categories', {})
     
     synthetic_texts = []
     synthetic_labels = []
     
-    # Calculate samples per category
     samples_per_category = num_samples // len(categories)
     
     print(f"\n🔧 Generating {num_samples} synthetic real-world merchant examples...")
@@ -97,19 +73,15 @@ def generate_synthetic_examples(num_samples: int = 5000,
         category_samples = 0
         target_samples = samples_per_category * augmentation_factor
         
-        # Generate samples for this category
         while category_samples < target_samples:
-            # Select random keyword
             keyword = random.choice(keywords)
             
-            # Generate variations
             merchant_variations = generate_merchant_variations(keyword)
             
             for merchant in merchant_variations:
                 if category_samples >= target_samples:
                     break
                 
-                # Apply random template
                 template = random.choice(TRANSACTION_TEMPLATES)
                 text = template.format(merchant=merchant)
                 
@@ -122,15 +94,11 @@ def generate_synthetic_examples(num_samples: int = 5000,
     
     return synthetic_texts, synthetic_labels
 
-
 def get_category_distribution(labels: List[str]) -> dict:
-    """Get distribution of categories."""
     from collections import Counter
     return dict(Counter(labels))
 
-
 if __name__ == "__main__":
-    # Test synthetic data generation
     print("Testing Synthetic Data Generator:\n")
     print("=" * 80)
     
